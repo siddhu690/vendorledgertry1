@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Vendor Hub Ledger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: '#090b10',
+            slatecard: '#12161f',
+            slateborder: '#212736',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #090b10;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #090b10; }
+    ::-webkit-scrollbar-thumb { background: #262e40; border-radius: 9999px; }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .voice-pulse::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #ef4444;
+      animation: pulseRing 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+      z-index: -1;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-slate-100 pb-28 antialiased selection:bg-emerald-500/30">
+
+  <div class="max-w-lg mx-auto px-4 pt-4">
+
+    <!-- Compact Top Sync Status Bar (Shared across Hub & Vendor views) -->
+    <section id="syncBar" class="flex items-center justify-between gap-2 px-3 py-2 mb-3 rounded-2xl bg-slatecard border border-slateborder">
+      <button type="button" id="syncStatusPill" class="flex items-center gap-2 min-w-0 text-left">
+        <span id="syncDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+        <span id="syncStatusText" class="text-[11px] font-semibold text-slate-300 truncate">Browser Storage Only</span>
+      </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnBarReconnect" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold hover:bg-amber-500/30 transition">
+          Reconnect
+        </button>
+        <button type="button" id="btnBarLink" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/25 transition">
+          Link JSON
+        </button>
+        <button type="button" id="btnSettings" title="Backup & Settings" class="p-1.5 rounded-lg bg-obsidian border border-slateborder text-slate-300 hover:text-white active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 0 1 1.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.559.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.894.149c-.424.07-.764.383-.929.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 0 1-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.398.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 0 1-.12-1.45l.527-.737c.25-.35.272-.806.108-1.204-.165-.397-.506-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.108-1.204l-.526-.738a1.125 1.125 0 0 1 .12-1.45l.773-.773a1.125 1.125 0 0 1 1.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: VENDOR HUB (HOME WRAPPER SCREEN)   -->
+    <!-- ========================================== -->
+    <div id="hubView">
+      <header class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-extrabold text-white shadow-lg shadow-emerald-950/50 text-base">
+            VH
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight text-white leading-tight">Vendor Hub Ledger</h1>
+            <p class="text-xs text-slate-400 font-medium">3 Vendors · Voice-Enabled Hisaab</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Combined Summary Card -->
+      <section class="rounded-3xl bg-gradient-to-br from-[#171e2b] to-[#0f131c] border border-slateborder p-5 shadow-2xl mb-5 relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Combined Expected Balance</span>
+          <span id="hubPendingBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            0 Pending Deals
+          </span>
+        </div>
+        <div id="hubTotalExpected" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4 tabular-nums">
+          ₹0.00
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-700/50">
+          <div class="bg-obsidian/55 rounded-2xl p-2.5 border border-slateborder/70">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">Pending Deals</div>
+            <div id="hubPendingCount" class="text-sm font-bold text-amber-400 tabular-nums">0</div>
+          </div>
+          <div class="bg-obsidian/55 rounded-2xl p-2.5 border border-slateborder/70">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">Total Settled</div>
+            <div id="hubTotalSettled" class="text-sm font-bold text-emerald-400 tabular-nums">₹0</div>
+          </div>
+          <div class="bg-obsidian/55 rounded-2xl p-2.5 border border-slateborder/70">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">Total Volume</div>
+            <div id="hubTotalVolume" class="text-sm font-bold text-slate-100 tabular-nums">₹0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section Heading -->
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Vendors</h2>
+        <span class="text-[11px] text-slate-500">Tap to open dashboard</span>
+      </div>
+
+      <!-- 3 Tappable Vendor Cards -->
+      <div id="hubVendorCards" class="space-y-3">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: INDIVIDUAL VENDOR DASHBOARD        -->
+    <!-- ========================================== -->
+    <div id="vendorView" class="hidden">
+      <!-- Vendor Header -->
+      <header class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="btnBackToHub" class="shrink-0 flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slatecard border border-slateborder text-slate-200 hover:bg-slate-800 active:scale-95 transition text-xs font-bold">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+            </svg>
+            All Vendors
+          </button>
+          <div class="min-w-0">
+            <h1 id="activeVendorName" class="text-lg font-extrabold tracking-tight text-white leading-tight truncate">Rudrakant</h1>
+            <p class="text-[11px] text-slate-400 font-medium">Vendor Hisaab Dashboard</p>
+          </div>
+        </div>
+
+        <button id="btnManualAdd" title="Manual Entry" class="shrink-0 p-2.5 rounded-xl bg-slatecard border border-slateborder text-slate-200 hover:bg-slate-800 active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Quick Vendor Switcher Pills -->
+      <div id="vendorSwitcherPills" class="flex items-center gap-2 overflow-x-auto pb-1 mb-3">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- Vendor Summary Card -->
+      <section class="rounded-3xl bg-gradient-to-br from-[#171e2b] to-[#0f131c] border border-slateborder p-5 shadow-2xl mb-4 relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="flex items-start justify-between mb-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Expected Balance (Pending)</span>
+          <span id="pendingCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            0 Pending
+          </span>
+        </div>
+
+        <div id="statExpectedBalance" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4 tabular-nums">
+          ₹0.00
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-700/50">
+          <div class="bg-obsidian/55 rounded-2xl p-2.5 border border-slateborder/70">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">Total Volume</div>
+            <div id="statTotalVolume" class="text-sm font-bold text-slate-100 tabular-nums">₹0</div>
+          </div>
+          <div class="bg-obsidian/55 rounded-2xl p-2.5 border border-slateborder/70">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">Net Deal ₹</div>
+            <div id="statNetDeal" class="text-sm font-bold text-rose-400 tabular-nums">₹0</div>
+          </div>
+          <div class="bg-obsidian/55 rounded-2xl p-2.5 border border-slateborder/70">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-medium mb-0.5">Settled In</div>
+            <div id="statSettled" class="text-sm font-bold text-emerald-400 tabular-nums">₹0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Voice Quick Entry Box -->
+      <section class="rounded-3xl bg-slatecard border border-slateborder p-3.5 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Voice Entry · Hinglish / English</h2>
+          </div>
+          <button id="btnSampleVoice" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-2">
+            Fill Sample
+          </button>
+        </div>
+
+        <textarea
+          id="voiceNoteInput"
+          rows="2"
+          placeholder='Tap mic or type: "Aaj ICICI Sapphiro 7006 se 51,707 maara, minus 1.25 percent deal hai..."'
+          class="w-full bg-obsidian border border-slateborder rounded-2xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500/70 resize-none"
+        ></textarea>
+
+        <div class="flex items-center justify-between gap-2 mt-2">
+          <div id="voiceStatus" class="text-[11px] text-slate-400 truncate flex-1">
+            Ready for voice note (en-IN)
+          </div>
+          <button id="btnParseText" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold transition shadow-md shadow-emerald-950/50">
+            Parse & Review →
+          </button>
+        </div>
+      </section>
+
+      <!-- Search & Filter Pills -->
+      <section class="mb-3 space-y-2.5">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search card, amount, date, or note..."
+            class="w-full bg-slatecard border border-slateborder rounded-2xl pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60"
+          />
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button data-filter="all" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-emerald-500 text-obsidian">
+            All (<span id="countAll">0</span>)
+          </button>
+          <button data-filter="pending" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-slatecard border border-slateborder text-slate-300">
+            Pending (<span id="countPending">0</span>)
+          </button>
+          <button data-filter="settled" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-slatecard border border-slateborder text-slate-300">
+            Settled (<span id="countSettled">0</span>)
+          </button>
+        </div>
+      </section>
+
+      <!-- Transaction Ledger List -->
+      <main id="ledgerList" class="space-y-3"></main>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-12 px-4 rounded-3xl bg-slatecard/50 border border-dashed border-slateborder mt-3">
+        <p class="text-sm font-semibold text-slate-300">No matching transactions</p>
+        <p class="text-xs text-slate-500 mt-1">Tap the microphone button below to add a voice entry.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Floating Action Button (Visible on Vendor Dashboard) -->
+  <div id="fabWrap" class="hidden fixed bottom-5 right-5 z-40">
+    <button id="btnRecordVoice" class="relative flex items-center gap-2 px-5 py-3.5 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold text-sm shadow-2xl shadow-emerald-900/70 active:scale-95 transition border border-emerald-400/30">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
+      </svg>
+      <span id="btnRecordLabel">Voice Add</span>
+    </button>
+  </div>
+
+  <!-- Confirmation / Edit Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-[#12161f] border-t sm:border border-slateborder rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span id="modalBadge" class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Voice Parsed · Review
+          </span>
+          <h3 id="modalTitle" class="text-lg font-bold text-white mt-1">Confirm Transaction</h3>
+        </div>
+        <button id="btnCloseModal" class="p-2 rounded-xl bg-obsidian text-slate-400 hover:text-white border border-slateborder">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="transcriptPreviewWrap" class="hidden mb-3 p-2.5 rounded-2xl bg-obsidian border border-slateborder text-xs text-slate-300">
+        <span class="text-slate-500 font-semibold uppercase text-[10px] block mb-0.5">Heard Voice Note:</span>
+        <span id="transcriptPreview" class="italic"></span>
+      </div>
+
+      <form id="txForm" class="space-y-3">
+        <input type="hidden" id="txId" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Vendor</label>
+            <input id="txVendorDisplay" type="text" readonly class="w-full bg-obsidian/70 border border-slateborder rounded-xl px-3 py-2 text-sm text-emerald-400 font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Transaction Date</label>
+            <input id="txDate" type="text" required placeholder="e.g. 17 Nov 2026" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Card / Medium</label>
+          <select id="txCard" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+            <option value="ICICI Sapphiro 7006">ICICI Sapphiro 7006</option>
+            <option value="HDFC Tata Neu 3548">HDFC Tata Neu 3548</option>
+            <option value="IDFC 8116">IDFC 8116</option>
+            <option value="HDFC Swiggy 4923">HDFC Swiggy 4923</option>
+            <option value="HDFC Diners Black">HDFC Diners Black</option>
+            <option value="HDFC 3506">HDFC 3506</option>
+            <option value="SBI 1089">SBI 1089</option>
+            <option value="Other">Other / Custom...</option>
+          </select>
+          <input id="txCardCustom" type="text" placeholder="Enter custom card/bank" class="hidden mt-2 w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Transaction Amount (₹)</label>
+            <input id="txAmount" type="number" step="0.01" required placeholder="51707" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-emerald-500 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Deal / Condition (%)</label>
+            <div class="flex rounded-xl overflow-hidden border border-slateborder bg-obsidian">
+              <button type="button" id="btnToggleSign" class="px-3 font-extrabold text-sm bg-rose-500/20 text-rose-400 border-r border-slateborder">-</button>
+              <input id="txPercent" type="number" step="0.01" min="0" required placeholder="1.25" class="w-full bg-transparent px-2.5 py-2 text-sm font-bold text-white focus:outline-none tabular-nums" />
+              <span class="pr-2.5 flex items-center text-xs text-slate-400">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-obsidian/90 border border-slateborder p-3 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Auto Net Expected Payout</div>
+            <div id="calcExpected" class="text-xl font-extrabold text-emerald-400 tabular-nums">₹0.00</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Deal Impact</div>
+            <div id="calcImpact" class="text-sm font-bold text-rose-400 tabular-nums">₹0.00</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Expected Payment Date</label>
+            <input id="txExpectedDate" type="text" placeholder="e.g. 17 Nov 2026" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Payment Type</label>
+            <select id="txPaymentType" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="Normal">Normal</option>
+              <option value="Advance">Advance</option>
+              <option value="Delayed">Delayed</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Status</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-status="pending" class="status-toggle py-2 rounded-xl text-xs font-bold border border-amber-500/40 bg-amber-500/15 text-amber-400">
+              ⏳ Pending
+            </button>
+            <button type="button" data-status="settled" class="status-toggle py-2 rounded-xl text-xs font-bold border border-slateborder bg-obsidian text-slate-400">
+              ✅ Settled / Landed
+            </button>
+          </div>
+        </div>
+
+        <div id="settledFieldsWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-emerald-950/20 border border-emerald-500/30">
+          <div>
+            <label class="block text-[11px] font-semibold text-emerald-300 mb-1">Landed Amount (₹)</label>
+            <input id="txReceivedAmount" type="number" step="0.01" placeholder="e.g. 51060" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-emerald-300 mb-1">Landed Date</label>
+            <input id="txReceivedDate" type="text" placeholder="e.g. 17 Nov 2026" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-emerald-300 mb-1">Received Place / Card / Bank</label>
+            <input id="txReceivedPlace" type="text" placeholder="e.g. ICICI Sapphiro 7006 or HDFC 3506" class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Notes (Optional)</label>
+          <input id="txNote" type="text" placeholder="Any extra details..." class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-2">
+          <button type="button" id="btnRespeak" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+            🎤 Re-speak
+          </button>
+          <button type="button" id="btnCancelModal" class="py-2.5 rounded-xl bg-obsidian border border-slateborder text-slate-300 text-xs font-bold hover:bg-slate-800 transition">
+            Cancel
+          </button>
+          <button type="submit" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg shadow-emerald-950/60 transition">
+            Confirm & Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Voice Edit Modal (Partial Patch & Before -> After Diff Preview) -->
+  <div id="voiceEditModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-[#12161f] border-t sm:border border-slateborder rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+            Voice Edit · Partial Patch
+          </span>
+          <h3 class="text-lg font-bold text-white mt-1">Edit Transaction by Voice</h3>
+        </div>
+        <button id="btnCloseVoiceEdit" class="p-2 rounded-xl bg-obsidian text-slate-400 hover:text-white border border-slateborder">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="rounded-2xl bg-obsidian/90 border border-slateborder p-3 mb-3 text-xs">
+        <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-1">Current Transaction</div>
+        <div id="veCurrentSummary" class="text-slate-200 font-medium leading-relaxed"></div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-900/70 border border-slateborder p-3 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="veStatus" class="text-[11px] text-slate-400 font-medium truncate">Tap mic & speak only what changed</span>
+          <button type="button" id="btnVeMic" class="relative shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shadow-md">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
+            </svg>
+            <span id="veMicLabel">Speak</span>
+          </button>
+        </div>
+
+        <textarea
+          id="veInput"
+          rows="2"
+          placeholder='e.g. "Deal plus 0.5 percent kar do" or "51060 ICICI 7006 pe aa gaya"'
+          class="w-full bg-obsidian border border-slateborder rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500/70 resize-none"
+        ></textarea>
+
+        <div class="flex items-center justify-between mt-2">
+          <button type="button" id="btnVeSample" class="text-[11px] text-sky-400 hover:text-sky-300 underline underline-offset-2 font-semibold">
+            Try Sample Command
+          </button>
+          <button type="button" id="btnVeParse" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slateborder text-slate-100 text-[11px] font-bold transition">
+            Preview Changes →
+          </button>
+        </div>
+      </div>
+
+      <div id="veDiffWrap" class="hidden mb-4">
+        <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold mb-1.5 flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          Before → After Diff Preview
+        </div>
+        <div id="veDiffList" class="space-y-2"></div>
+      </div>
+
+      <div id="veNoChangeMsg" class="hidden mb-4 p-3 rounded-2xl bg-slate-900 border border-slateborder text-xs text-slate-400 text-center">
+        No changes detected yet. Try saying <em>"amount 52000 kar do"</em>, <em>"deal +0.5% kar do"</em>, or <em>"51060 ICICI 7006 pe aa gaya"</em>.
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-1">
+        <button type="button" id="btnVeRespeak" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+          🎤 Re-speak
+        </button>
+        <button type="button" id="btnVeCancel" class="py-2.5 rounded-xl bg-obsidian border border-slateborder text-slate-300 text-xs font-bold hover:bg-slate-800 transition">
+          Cancel
+        </button>
+        <button type="button" id="btnVeApply" disabled class="py-2.5 rounded-xl bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-400 hover:bg-emerald-500 text-white text-xs font-bold shadow-lg transition">
+          Apply Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Local JSON Auto-Sync Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-[#12161f] border border-slateborder rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Backup & Auto-Sync</h3>
+        <button id="btnCloseSettings" class="p-1.5 rounded-xl bg-obsidian text-slate-400 hover:text-white border border-slateborder">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="p-3 rounded-2xl bg-obsidian/80 border border-slateborder space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Local JSON File Auto-Sync</span>
+            <span id="settingsSyncState" class="text-[10px] font-semibold text-slate-400">Not Linked</span>
+          </div>
+          <p id="fsApiWarning" class="hidden text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/30 rounded-xl px-2.5 py-1.5 leading-snug">
+            Live file overwriting requires Chrome on HTTPS. Use Export/Import JSON below as fallback.
+          </p>
+          <button id="btnLinkNewJson" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-xs font-bold text-emerald-300 hover:bg-emerald-600/30 transition">
+            <span>Link JSON File (Create New)</span>
+            <span>+ .json</span>
+          </button>
+          <button id="btnOpenExistingJson" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-sky-600/15 border border-sky-500/35 text-xs font-bold text-sky-300 hover:bg-sky-600/25 transition">
+            <span>Open Existing JSON</span>
+            <span>📂 Open</span>
+          </button>
+          <button id="btnReconnectJson" class="hidden w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition">
+            <span id="btnReconnectLabel">Reconnect File</span>
+            <span>↻ Permit</span>
+          </button>
+          <button id="btnUnlinkJson" class="hidden w-full text-center py-1.5 text-[11px] font-semibold text-slate-400 hover:text-rose-300 transition">
+            Unlink JSON File
+          </button>
+        </div>
+
+        <button id="btnExportJson" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-obsidian border border-slateborder text-sm font-semibold text-slate-100 hover:border-emerald-500/50 transition">
+          <span>Export All Vendors JSON</span>
+          <span class="text-emerald-400 text-xs">↓ .json</span>
+        </button>
+        <button id="btnExportCsv" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-obsidian border border-slateborder text-sm font-semibold text-slate-100 hover:border-emerald-500/50 transition">
+          <span>Export All Vendors CSV</span>
+          <span class="text-emerald-400 text-xs">↓ .csv</span>
+        </button>
+        <label class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-obsidian border border-slateborder text-sm font-semibold text-slate-100 hover:border-emerald-500/50 transition cursor-pointer">
+          <span>Import JSON Backup</span>
+          <span class="text-sky-400 text-xs">↑ .json</span>
+          <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+        </label>
+        <button id="btnResetSample" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-rose-950/30 border border-rose-500/30 text-sm font-semibold text-rose-300 hover:bg-rose-950/50 transition">
+          <span>Reset Sample Data</span>
+          <span class="text-xs">↺ Restore</span>
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-4 text-center">
+        All 3 vendors are stored in one JSON structure inside localStorage.
+      </p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-200 fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 border border-slate-700 text-xs font-semibold text-white shadow-2xl">
+    Saved!
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'vendor_hub_ledger_v1';
+      const KNOWN_CARDS = [
+        'ICICI Sapphiro 7006',
+        'HDFC Tata Neu 3548',
+        'IDFC 8116',
+        'HDFC Swiggy 4923',
+        'HDFC Diners Black',
+        'HDFC 3506',
+        'SBI 1089'
+      ];
+
+      const VENDORS = [
+        { key: 'rudrakant', name: 'Rudrakant', initial: 'R', gradient: 'from-emerald-500 to-teal-700' },
+        { key: 'gokul', name: 'Gokul', initial: 'G', gradient: 'from-sky-500 to-indigo-700' },
+        { key: 'taimur', name: 'Taimur', initial: 'T', gradient: 'from-amber-500 to-orange-700' }
+      ];
+
+      const DEFAULT_DB = {
+        vendors: {
+          rudrakant: [
+            {
+              id: 'rd_1',
+              date: '17 Nov 2026',
+              card: 'ICICI Sapphiro 7006',
+              amount: 51707,
+              dealPercent: -1.25,
+              expectedDate: '17 Nov 2026',
+              paymentType: 'Normal',
+              status: 'settled',
+              receivedAmount: 51060,
+              receivedDate: '17 Nov 2026',
+              receivedPlace: 'ICICI Sapphiro 7006',
+              note: 'Sample entry — editable/deletable'
+            },
+            {
+              id: 'rd_2',
+              date: '18 Nov 2026',
+              card: 'HDFC Tata Neu 3548',
+              amount: 50967,
+              dealPercent: -1.25,
+              expectedDate: '20 Nov 2026',
+              paymentType: 'Delayed',
+              status: 'pending',
+              receivedAmount: null,
+              receivedDate: '',
+              receivedPlace: '',
+              note: 'Sample pending deal'
+            }
+          ],
+          gokul: [
+            {
+              id: 'gk_1',
+              date: '4 Dec 2026',
+              card: 'IDFC 8116',
+              amount: 79557,
+              dealPercent: 0.5,
+              expectedDate: '12 Dec 2026',
+              paymentType: 'Advance',
+              status: 'pending',
+              receivedAmount: null,
+              receivedDate: '',
+              receivedPlace: '',
+              note: 'Sample profit deal +0.5%'
+            },
+            {
+              id: 'gk_2',
+              date: '1 Dec 2026',
+              card: 'HDFC Tata Neu 3548',
+              amount: 73792,
+              dealPercent: 0.5,
+              expectedDate: '4 Dec 2026',
+              paymentType: 'Normal',
+              status: 'settled',
+              receivedAmount: 74161,
+              receivedDate: '4 Dec 2026',
+              receivedPlace: 'HDFC 3506',
+              note: 'Sample settled profit deal'
+            }
+          ],
+          taimur: [
+            {
+              id: 'tm_1',
+              date: '10 Dec 2026',
+              card: 'HDFC Diners Black',
+              amount: 88125,
+              dealPercent: 0.5,
+              expectedDate: '15 Dec 2026',
+              paymentType: 'Normal',
+              status: 'pending',
+              receivedAmount: null,
+              receivedDate: '',
+              receivedPlace: '',
+              note: 'Sample pending entry'
+            }
+          ]
+        }
+      };
+
+      // IndexedDB constants for File System Access Handle persistence
+      const IDB_NAME = 'vendor_hub_fs_db';
+      const IDB_STORE = 'handles';
+      const IDB_KEY = 'hub_json_handle';
+      const FS_SUPPORTED = typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function';
+
+      let db = loadDB();
+      let activeVendorKey = null; // null = Hub View, else 'rudrakant'|'gokul'|'taimur'
+      let currentFilter = 'all';
+      let currentSign = -1;
+      let currentStatus = 'pending';
+      let recognition = null;
+      let isRecording = false;
+
+      let veTargetTx = null;
+      let vePendingPatch = null;
+      let veRecognition = null;
+      let isVeRecording = false;
+
+      let linkedFileHandle = null;
+      let fileSyncState = 'none'; // 'none' | 'linked' | 'permission_needed' | 'unsupported'
+      let lastSyncTime = '';
+
+      const $ = id => document.getElementById(id);
+
+      function loadDB() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_DB);
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.vendors) {
+            return {
+              vendors: {
+                rudrakant: Array.isArray(parsed.vendors.rudrakant) ? parsed.vendors.rudrakant : [],
+                gokul: Array.isArray(parsed.vendors.gokul) ? parsed.vendors.gokul : [],
+                taimur: Array.isArray(parsed.vendors.taimur) ? parsed.vendors.taimur : []
+              }
+            };
+          }
+          return structuredClone(DEFAULT_DB);
+        } catch {
+          return structuredClone(DEFAULT_DB);
+        }
+      }
+
+      function saveDB() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        writeToLinkedFile();
+      }
+
+      function getActiveVendorMeta() {
+        return VENDORS.find(v => v.key === activeVendorKey) || VENDORS[0];
+      }
+
+      function getActiveList() {
+        return activeVendorKey ? (db.vendors[activeVendorKey] || []) : [];
+      }
+
+      function fmtINR(num, decimals = 2) {
+        const val = Number(num || 0);
+        return '₹' + val.toLocaleString('en-IN', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function calcExpected(amount, dealPercent) {
+        const a = Number(amount || 0);
+        const p = Number(dealPercent || 0);
+        const impact = (a * p) / 100;
+        return { impact, expected: a + impact };
+      }
+
+      function getTodayFormatted() {
+        return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0');
+        t.classList.add('opacity-100');
+        setTimeout(() => {
+          t.classList.remove('opacity-100');
+          t.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // ========================
+      // FILE SYSTEM ACCESS API
+      // ========================
+      function openHandleDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveHandleToIDB(handle) {
+        try {
+          const idb = await openHandleDB();
+          await new Promise((resolve, reject) => {
+            const tx = idb.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(handle, IDB_KEY);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch {}
+      }
+
+      async function getHandleFromIDB() {
+        try {
+          const idb = await openHandleDB();
+          return await new Promise((resolve, reject) => {
+            const tx = idb.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        } catch {
+          return null;
+        }
+      }
+
+      async function clearHandleFromIDB() {
+        try {
+          const idb = await openHandleDB();
+          await new Promise((resolve, reject) => {
+            const tx = idb.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(IDB_KEY);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch {}
+      }
+
+      function updateSyncUI() {
+        const dot = $('syncDot');
+        const text = $('syncStatusText');
+        const btnBarReconnect = $('btnBarReconnect');
+        const btnBarLink = $('btnBarLink');
+        const settingsState = $('settingsSyncState');
+        const btnReconnectJson = $('btnReconnectJson');
+        const btnReconnectLabel = $('btnReconnectLabel');
+        const btnUnlinkJson = $('btnUnlinkJson');
+        $('fsApiWarning').classList.toggle('hidden', FS_SUPPORTED);
+
+        if (fileSyncState === 'linked' && linkedFileHandle) {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          const ts = lastSyncTime ? ` · ${lastSyncTime}` : '';
+          text.textContent = `Linked: ${linkedFileHandle.name}${ts}`;
+          text.className = 'text-[11px] font-semibold text-emerald-300 truncate';
+          btnBarReconnect.classList.add('hidden');
+          btnBarLink.classList.add('hidden');
+          settingsState.textContent = `Linked (${linkedFileHandle.name})`;
+          settingsState.className = 'text-[10px] font-bold text-emerald-400';
+          btnReconnectJson.classList.add('hidden');
+          btnUnlinkJson.classList.remove('hidden');
+        } else if (fileSyncState === 'permission_needed' && linkedFileHandle) {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+          text.textContent = `Permission Needed: ${linkedFileHandle.name}`;
+          text.className = 'text-[11px] font-semibold text-amber-300 truncate';
+          btnBarReconnect.classList.remove('hidden');
+          btnBarLink.classList.add('hidden');
+          settingsState.textContent = 'Permission Needed';
+          settingsState.className = 'text-[10px] font-bold text-amber-400';
+          btnReconnectLabel.textContent = `Reconnect ${linkedFileHandle.name}`;
+          btnReconnectJson.classList.remove('hidden');
+          btnUnlinkJson.classList.remove('hidden');
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-500 shrink-0';
+          text.textContent = 'Browser Storage Only';
+          text.className = 'text-[11px] font-semibold text-slate-300 truncate';
+          btnBarReconnect.classList.add('hidden');
+          btnBarLink.classList.toggle('hidden', !FS_SUPPORTED);
+          settingsState.textContent = FS_SUPPORTED ? 'Not Linked' : 'API Unsupported';
+          settingsState.className = 'text-[10px] font-semibold text-slate-400';
+          btnReconnectJson.classList.add('hidden');
+          btnUnlinkJson.classList.add('hidden');
+        }
+      }
+
+      async function writeToLinkedFile() {
+        if (!linkedFileHandle || fileSyncState !== 'linked') return;
+        try {
+          const perm = await linkedFileHandle.queryPermission({ mode: 'readwrite' });
+          if (perm !== 'granted') {
+            fileSyncState = 'permission_needed';
+            updateSyncUI();
+            return;
+          }
+          const writable = await linkedFileHandle.createWritable();
+          await writable.write(JSON.stringify(db, null, 2));
+          await writable.close();
+          lastSyncTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+          updateSyncUI();
+        } catch {
+          fileSyncState = 'permission_needed';
+          updateSyncUI();
+        }
+      }
+
+      async function linkNewJsonFile() {
+        if (!FS_SUPPORTED) {
+          showToast('Requires Chrome on HTTPS — use Export JSON');
+          $('settingsModal').classList.remove('hidden');
+          return;
+        }
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'vendor-hub-ledger.json',
+            types: [{ description: 'JSON Ledger File', accept: { 'application/json': ['.json'] } }]
+          });
+          linkedFileHandle = handle;
+          fileSyncState = 'linked';
+          await saveHandleToIDB(handle);
+          await writeToLinkedFile();
+          showToast(`Linked ${handle.name}`);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') showToast('Could not link JSON file');
+        }
+      }
+
+      async function openExistingJsonFile() {
+        if (!FS_SUPPORTED) {
+          showToast('Requires Chrome on HTTPS — use Import JSON');
+          return;
+        }
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{ description: 'JSON Ledger File', accept: { 'application/json': ['.json'] } }]
+          });
+          const text = await (await handle.getFile()).text();
+          const parsed = JSON.parse(text);
+          if (!parsed || !parsed.vendors) {
+            showToast('Invalid Vendor Hub JSON');
+            return;
+          }
+          db = {
+            vendors: {
+              rudrakant: Array.isArray(parsed.vendors.rudrakant) ? parsed.vendors.rudrakant : [],
+              gokul: Array.isArray(parsed.vendors.gokul) ? parsed.vendors.gokul : [],
+              taimur: Array.isArray(parsed.vendors.taimur) ? parsed.vendors.taimur : []
+            }
+          };
+          linkedFileHandle = handle;
+          fileSyncState = 'linked';
+          await saveHandleToIDB(handle);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          lastSyncTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+          renderCurrentView();
+          updateSyncUI();
+          $('settingsModal').classList.add('hidden');
+          showToast(`Loaded & linked ${handle.name}`);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') showToast('Could not open JSON file');
+        }
+      }
+
+      async function reconnectLinkedFile() {
+        if (!linkedFileHandle) return;
+        try {
+          const perm = await linkedFileHandle.requestPermission({ mode: 'readwrite' });
+          if (perm === 'granted') {
+            fileSyncState = 'linked';
+            await writeToLinkedFile();
+            showToast(`Reconnected ${linkedFileHandle.name}`);
+          } else {
+            showToast('Write permission denied');
+          }
+        } catch {
+          showToast('Could not reconnect file');
+        }
+      }
+
+      async function unlinkJsonFile() {
+        linkedFileHandle = null;
+        fileSyncState = 'none';
+        lastSyncTime = '';
+        await clearHandleFromIDB();
+        updateSyncUI();
+        showToast('Unlinked local JSON file');
+      }
+
+      async function initFileSync() {
+        if (!FS_SUPPORTED) {
+          fileSyncState = 'unsupported';
+          updateSyncUI();
+          return;
+        }
+        const saved = await getHandleFromIDB();
+        if (!saved) {
+          fileSyncState = 'none';
+          updateSyncUI();
+          return;
+        }
+        linkedFileHandle = saved;
+        try {
+          const perm = await saved.queryPermission({ mode: 'readwrite' });
+          fileSyncState = perm === 'granted' ? 'linked' : 'permission_needed';
+        } catch {
+          fileSyncState = 'permission_needed';
+        }
+        updateSyncUI();
+      }
+
+      // ========================
+      // NAVIGATION & RENDERING
+      // ========================
+      function calcVendorStats(list) {
+        let expectedPending = 0;
+        let totalVolume = 0;
+        let totalDealImpact = 0;
+        let totalSettledIn = 0;
+        let pendingCount = 0;
+        let settledCount = 0;
+
+        list.forEach(tx => {
+          const { impact, expected } = calcExpected(tx.amount, tx.dealPercent);
+          totalVolume += Number(tx.amount || 0);
+          totalDealImpact += impact;
+          if (tx.status === 'pending') {
+            pendingCount++;
+            expectedPending += expected;
+          } else {
+            settledCount++;
+            totalSettledIn += Number(tx.receivedAmount ?? expected);
+          }
+        });
+        return { expectedPending, totalVolume, totalDealImpact, totalSettledIn, pendingCount, settledCount };
+      }
+
+      function openHub() {
+        activeVendorKey = null;
+        $('hubView').classList.remove('hidden');
+        $('vendorView').classList.add('hidden');
+        $('fabWrap').classList.add('hidden');
+        renderHub();
+      }
+
+      function openVendor(vendorKey) {
+        activeVendorKey = vendorKey;
+        currentFilter = 'all';
+        $('searchInput').value = '';
+        $('hubView').classList.add('hidden');
+        $('vendorView').classList.remove('hidden');
+        $('fabWrap').classList.remove('hidden');
+        renderVendorDashboard();
+      }
+
+      function renderCurrentView() {
+        if (activeVendorKey) renderVendorDashboard();
+        else renderHub();
+      }
+
+      function renderHub() {
+        let hubExpected = 0, hubPending = 0, hubSettled = 0, hubVolume = 0;
+        const container = $('hubVendorCards');
+        container.innerHTML = '';
+
+        VENDORS.forEach(v => {
+          const stats = calcVendorStats(db.vendors[v.key] || []);
+          hubExpected += stats.expectedPending;
+          hubPending += stats.pendingCount;
+          hubSettled += stats.totalSettledIn;
+          hubVolume += stats.totalVolume;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'w-full text-left rounded-3xl bg-slatecard border border-slateborder p-4 hover:border-emerald-500/50 active:scale-[0.99] transition shadow-lg flex items-center gap-3.5';
+          card.innerHTML = `
+            <div class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br ${v.gradient} flex items-center justify-center text-white font-extrabold text-lg shadow-md">
+              ${v.initial}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base font-bold text-white truncate">${v.name}</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  stats.pendingCount > 0
+                    ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                    : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                }">${stats.pendingCount} Pending</span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2 mt-1">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Expected Balance</span>
+                  <span class="text-lg font-extrabold text-emerald-400 tabular-nums">${fmtINR(stats.expectedPending, 2)}</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Settled</span>
+                  <span class="text-xs font-bold text-slate-200 tabular-nums">${fmtINR(stats.totalSettledIn, 0)}</span>
+                </div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+            </svg>
+          `;
+          card.addEventListener('click', () => openVendor(v.key));
+          container.appendChild(card);
+        });
+
+        $('hubTotalExpected').textContent = fmtINR(hubExpected, 2);
+        $('hubPendingBadge').textContent = `${hubPending} Pending Deal${hubPending === 1 ? '' : 's'}`;
+        $('hubPendingCount').textContent = hubPending;
+        $('hubTotalSettled').textContent = fmtINR(hubSettled, 0);
+        $('hubTotalVolume').textContent = fmtINR(hubVolume, 0);
+      }
+
+      function renderVendorDashboard() {
+        const meta = getActiveVendorMeta();
+        $('activeVendorName').textContent = meta.name;
+
+        // Render Quick Switcher Pills
+        const switcher = $('vendorSwitcherPills');
+        switcher.innerHTML = '';
+        VENDORS.forEach(v => {
+          const isActive = v.key === activeVendorKey;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isActive
+            ? 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-obsidian transition'
+            : 'shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slatecard border border-slateborder text-slate-300 hover:border-slate-500 transition';
+          btn.textContent = v.name;
+          btn.addEventListener('click', () => openVendor(v.key));
+          switcher.appendChild(btn);
+        });
+
+        // Reset filter pill highlight
+        document.querySelectorAll('.filter-pill').forEach(p => {
+          p.className = p.dataset.filter === currentFilter
+            ? 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-emerald-500 text-obsidian'
+            : 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-slatecard border border-slateborder text-slate-300';
+        });
+
+        const txList = getActiveList();
+        const stats = calcVendorStats(txList);
+
+        $('statExpectedBalance').textContent = fmtINR(stats.expectedPending, 2);
+        $('pendingCountBadge').textContent = `${stats.pendingCount} Pending`;
+        $('statTotalVolume').textContent = fmtINR(stats.totalVolume, 0);
+        $('statNetDeal').textContent = `${stats.totalDealImpact >= 0 ? '+' : ''}${fmtINR(stats.totalDealImpact, 0)}`;
+        $('statNetDeal').className = `text-sm font-bold tabular-nums ${stats.totalDealImpact >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+        $('statSettled').textContent = fmtINR(stats.totalSettledIn, 0);
+
+        $('countAll').textContent = txList.length;
+        $('countPending').textContent = stats.pendingCount;
+        $('countSettled').textContent = stats.settledCount;
+
+        const q = $('searchInput').value.trim().toLowerCase();
+        const filtered = txList.filter(tx => {
+          if (currentFilter !== 'all' && tx.status !== currentFilter) return false;
+          if (!q) return true;
+          return [tx.date, tx.card, tx.amount, tx.expectedDate, tx.paymentType, tx.receivedPlace, tx.note, tx.status]
+            .join(' ').toLowerCase().includes(q);
+        });
+
+        const listEl = $('ledgerList');
+        const emptyEl = $('emptyState');
+        listEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+        emptyEl.classList.add('hidden');
+
+        filtered.forEach(tx => {
+          const { impact, expected } = calcExpected(tx.amount, tx.dealPercent);
+          const isProfit = tx.dealPercent >= 0;
+          const isSettled = tx.status === 'settled';
+
+          const card = document.createElement('article');
+          card.className = 'rounded-3xl bg-slatecard border border-slateborder p-4 shadow-md transition hover:border-slate-600/80';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-slate-300">${tx.date}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+                    tx.paymentType === 'Advance'
+                      ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
+                      : tx.paymentType === 'Delayed'
+                      ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                      : 'bg-slate-700/50 text-slate-300 border border-slate-600/50'
+                  }">${tx.paymentType || 'Normal'}</span>
+                </div>
+                <div class="text-sm font-bold text-white mt-0.5">${tx.card}</div>
+              </div>
+              <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                isSettled
+                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                  : 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+              }">${isSettled ? '✅ Settled' : '⏳ Pending'}</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 py-2.5 px-3 rounded-2xl bg-obsidian/70 border border-slateborder/60 mb-2.5">
+              <div>
+                <div class="text-[10px] text-slate-500 font-semibold uppercase">Txn Size</div>
+                <div class="text-sm font-bold text-slate-100 tabular-nums">${fmtINR(tx.amount, 0)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500 font-semibold uppercase">Deal %</div>
+                <div class="text-sm font-bold tabular-nums ${isProfit ? 'text-emerald-400' : 'text-rose-400'}">
+                  ${isProfit ? '+' : ''}${tx.dealPercent}%
+                </div>
+                <div class="text-[10px] tabular-nums ${isProfit ? 'text-emerald-500/80' : 'text-rose-400/80'}">
+                  ${isProfit ? '+' : ''}${fmtINR(impact, 0)}
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-500 font-semibold uppercase">Expected</div>
+                <div class="text-sm font-extrabold text-emerald-400 tabular-nums">${fmtINR(expected, 2)}</div>
+                <div class="text-[10px] text-slate-400">${tx.expectedDate || '—'}</div>
+              </div>
+            </div>
+
+            ${isSettled ? `
+              <div class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-emerald-950/25 border border-emerald-500/20 mb-2.5">
+                <span class="text-emerald-300 font-medium">Landed: <strong class="text-white tabular-nums">${fmtINR(tx.receivedAmount ?? expected, 0)}</strong></span>
+                <span class="text-slate-300 truncate max-w-[55%]">${tx.receivedPlace || '—'} · ${tx.receivedDate || ''}</span>
+              </div>
+            ` : ''}
+
+            ${tx.note ? `<p class="text-[11px] text-slate-400 mb-2.5 px-1">Note: ${tx.note}</p>` : ''}
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              ${!isSettled ? `
+                <button data-action="settle" data-id="${tx.id}" class="flex-1 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
+                  Settle
+                </button>
+              ` : `<div class="flex-1"></div>`}
+              <button data-action="voice-edit" data-id="${tx.id}" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-bold transition">
+                🎤 Edit
+              </button>
+              <button data-action="edit" data-id="${tx.id}" class="px-3 py-2 rounded-xl bg-obsidian border border-slateborder text-slate-300 hover:text-white text-xs font-semibold transition">
+                Edit
+              </button>
+              <button data-action="delete" data-id="${tx.id}" class="px-3 py-2 rounded-xl bg-obsidian border border-slateborder text-rose-400 hover:bg-rose-950/40 text-xs font-semibold transition">
+                Delete
+              </button>
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+      }
+
+      // ========================
+      // VOICE PARSERS
+      // ========================
+      function detectCard(lower) {
+        if (/sapphiro|7006/.test(lower)) return 'ICICI Sapphiro 7006';
+        if (/tata\s*neu|3548/.test(lower)) return 'HDFC Tata Neu 3548';
+        if (/idfc|8116/.test(lower)) return 'IDFC 8116';
+        if (/swiggy|4923/.test(lower)) return 'HDFC Swiggy 4923';
+        if (/diners|black/.test(lower)) return 'HDFC Diners Black';
+        if (/3506/.test(lower)) return 'HDFC 3506';
+        if (/sbi|1089/.test(lower)) return 'SBI 1089';
+        return null;
+      }
+
+      function parseVoiceNote(text) {
+        const clean = text.trim();
+        const lower = clean.toLowerCase();
+        const result = {
+          date: getTodayFormatted(),
+          card: detectCard(lower) || 'ICICI Sapphiro 7006',
+          amount: '',
+          dealPercent: -1.25,
+          expectedDate: getTodayFormatted(),
+          paymentType: 'Normal',
+          status: 'pending',
+          receivedAmount: '',
+          receivedDate: '',
+          receivedPlace: '',
+          note: clean
+        };
+
+        const pctMatch = lower.match(/(minus|plus|-|\+)?\s*(\d+(?:\.\d+)?)\s*(?:%|percent|per\s*cent)/);
+        if (pctMatch) {
+          const signWord = (pctMatch[1] || '').trim();
+          let val = parseFloat(pctMatch[2]);
+          if (signWord === 'minus' || signWord === '-' || /charge|loss/.test(lower)) val = -Math.abs(val);
+          else if (signWord === 'plus' || signWord === '+' || /profit|commission/.test(lower)) val = Math.abs(val);
+          else val = -Math.abs(val);
+          result.dealPercent = val;
+        }
+
+        const cardDigits = ['7006', '3548', '8116', '4923', '3506', '1089'];
+        let bestAmt = 0;
+        for (const m of clean.replace(/,/g, '').matchAll(/\b(\d+(?:\.\d+)?)(k)?\b/gi)) {
+          let num = parseFloat(m[1]);
+          if (m[2]) num *= 1000;
+          if (cardDigits.includes(m[1]) && !m[2]) continue;
+          if (num >= 500 && num > bestAmt) bestAmt = num;
+        }
+        if (bestAmt > 0) result.amount = bestAmt;
+
+        const dateMatch = clean.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+(\d{4}))?/i);
+        if (dateMatch) {
+          const m = dateMatch[2].slice(0, 3);
+          result.expectedDate = `${dateMatch[1]} ${m.charAt(0).toUpperCase() + m.slice(1).toLowerCase()} ${dateMatch[3] || '2026'}`;
+        }
+
+        if (/advance/.test(lower)) result.paymentType = 'Advance';
+        else if (/delay|late/.test(lower)) result.paymentType = 'Delayed';
+
+        if (/aa\s*gaya|received|settled|landed|mil\s*gaya/.test(lower)) {
+          result.status = 'settled';
+          if (bestAmt > 0) result.receivedAmount = bestAmt;
+          result.receivedDate = result.expectedDate;
+          result.receivedPlace = result.card;
+        }
+        return result;
+      }
+
+      function parseVoiceEditPatch(text, baseTx) {
+        const clean = text.trim();
+        const lower = clean.toLowerCase();
+        const patch = {};
+        const mentionedCard = detectCard(lower);
+        const isSettlementCmd = /(aa\s*gaya|settled|received|landed|mil\s*gaya|mark\s*settled)/.test(lower);
+
+        const cardDigits = ['7006', '3548', '8116', '4923', '3506', '1089'];
+        const amtMatches = [...clean.replace(/,/g, '').matchAll(/\b(\d+(?:\.\d+)?)(k)?\b/gi)]
+          .map(m => ({ raw: m[1], num: m[2] ? parseFloat(m[1]) * 1000 : parseFloat(m[1]), isK: Boolean(m[2]) }))
+          .filter(x => !(cardDigits.includes(x.raw) && !x.isK) && x.num >= 500);
+
+        if (isSettlementCmd) {
+          patch.status = 'settled';
+          const { expected } = calcExpected(baseTx.amount, baseTx.dealPercent);
+          patch.receivedAmount = amtMatches.length > 0 ? amtMatches[0].num : Math.round(expected);
+          patch.receivedDate = getTodayFormatted();
+          if (mentionedCard) patch.receivedPlace = mentionedCard;
+        } else if (/(pending|unsettled|baki)/.test(lower)) {
+          patch.status = 'pending';
+        }
+
+        if (!isSettlementCmd && amtMatches.length > 0 && /(amount|txn|transaction|change|kar\s*do|to\s+\d|se\s+\d)/.test(lower)) {
+          patch.amount = amtMatches[0].num;
+        }
+
+        const pctMatch = lower.match(/(minus|plus|-|\+)?\s*(\d+(?:\.\d+)?)\s*(?:%|percent|per\s*cent)/);
+        if (pctMatch) {
+          const signWord = (pctMatch[1] || '').trim();
+          let val = parseFloat(pctMatch[2]);
+          if (signWord === 'minus' || signWord === '-' || /charge|loss/.test(lower)) val = -Math.abs(val);
+          else if (signWord === 'plus' || signWord === '+' || /profit|commission/.test(lower)) val = Math.abs(val);
+          else val = -Math.abs(val);
+          patch.dealPercent = val;
+        }
+
+        if (mentionedCard && !isSettlementCmd) patch.card = mentionedCard;
+
+        if (/advance/.test(lower)) patch.paymentType = 'Advance';
+        else if (/delay|late/.test(lower)) patch.paymentType = 'Delayed';
+        else if (/normal/.test(lower)) patch.paymentType = 'Normal';
+
+        const dateMatch = clean.match(/(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+(\d{4}))?/i);
+        if (dateMatch) {
+          const m = dateMatch[2].slice(0, 3);
+          const formatted = `${dateMatch[1]} ${m.charAt(0).toUpperCase() + m.slice(1).toLowerCase()} ${dateMatch[3] || '2026'}`;
+          if (isSettlementCmd) patch.receivedDate = formatted;
+          else patch.expectedDate = formatted;
+        }
+        return patch;
+      }
+
+      function findMatchingTxForVoiceEdit(text) {
+        const list = getActiveList();
+        const cardDigits = ['7006', '3548', '8116', '4923', '3506', '1089'];
+        const amtMatches = [...text.replace(/,/g, '').matchAll(/\b(\d+(?:\.\d+)?)\b/g)]
+          .map(m => parseFloat(m[1]))
+          .filter(n => n >= 500 && !cardDigits.includes(String(n)));
+
+        for (const num of amtMatches) {
+          const byAmt = list.find(t => Math.round(t.amount) === Math.round(num));
+          if (byAmt) return byAmt;
+        }
+        const card = detectCard(text.toLowerCase());
+        if (card) {
+          return list.find(t => t.card === card && t.status === 'pending') || list.find(t => t.card === card);
+        }
+        return list.find(t => t.status === 'pending') || list[0] || null;
+      }
+
+      // ========================
+      // MODALS (CONFIRM & VOICE EDIT)
+      // ========================
+      function setSign(s) {
+        currentSign = s;
+        const btn = $('btnToggleSign');
+        if (s >= 0) {
+          btn.textContent = '+';
+          btn.className = 'px-3 font-extrabold text-sm bg-emerald-500/20 text-emerald-400 border-r border-slateborder';
+        } else {
+          btn.textContent = '-';
+          btn.className = 'px-3 font-extrabold text-sm bg-rose-500/20 text-rose-400 border-r border-slateborder';
+        }
+        updateLiveCalc();
+      }
+
+      function setStatus(status) {
+        currentStatus = status;
+        document.querySelectorAll('.status-toggle').forEach(btn => {
+          const active = btn.dataset.status === status;
+          if (status === 'pending' && active) btn.className = 'status-toggle py-2 rounded-xl text-xs font-bold border border-amber-500/40 bg-amber-500/15 text-amber-400';
+          else if (status === 'settled' && active) btn.className = 'status-toggle py-2 rounded-xl text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-400';
+          else btn.className = 'status-toggle py-2 rounded-xl text-xs font-bold border border-slateborder bg-obsidian text-slate-400';
+        });
+        $('settledFieldsWrap').classList.toggle('hidden', status !== 'settled');
+      }
+
+      function updateLiveCalc() {
+        const amt = parseFloat($('txAmount').value) || 0;
+        const pct = Math.abs(parseFloat($('txPercent').value) || 0) * currentSign;
+        const { impact, expected } = calcExpected(amt, pct);
+        $('calcExpected').textContent = fmtINR(expected, 2);
+        $('calcImpact').textContent = `${impact >= 0 ? '+' : ''}${fmtINR(impact, 2)}`;
+        $('calcImpact').className = `text-sm font-bold tabular-nums ${impact >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      }
+
+      function openConfirmModal(data, { title = 'Confirm Transaction', badge = 'Voice Parsed · Review', transcript = '', isEdit = false } = {}) {
+        const meta = getActiveVendorMeta();
+        $('modalTitle').textContent = title;
+        $('modalBadge').textContent = badge;
+        $('txId').value = isEdit && data.id ? data.id : '';
+        $('txVendorDisplay').value = meta.name;
+
+        if (transcript) {
+          $('transcriptPreviewWrap').classList.remove('hidden');
+          $('transcriptPreview').textContent = `"${transcript}"`;
+        } else {
+          $('transcriptPreviewWrap').classList.add('hidden');
+        }
+
+        $('txDate').value = data.date || getTodayFormatted();
+        if (KNOWN_CARDS.includes(data.card)) {
+          $('txCard').value = data.card;
+          $('txCardCustom').classList.add('hidden');
+        } else {
+          $('txCard').value = 'Other';
+          $('txCardCustom').classList.remove('hidden');
+          $('txCardCustom').value = data.card || '';
+        }
+
+        $('txAmount').value = data.amount ?? '';
+        const dp = Number(data.dealPercent ?? -1.25);
+        setSign(dp >= 0 ? 1 : -1);
+        $('txPercent').value = Math.abs(dp);
+        $('txExpectedDate').value = data.expectedDate || getTodayFormatted();
+        $('txPaymentType').value = data.paymentType || 'Normal';
+        setStatus(data.status || 'pending');
+
+        const { expected } = calcExpected(data.amount || 0, dp);
+        $('txReceivedAmount').value = data.receivedAmount ?? (data.status === 'settled' ? Math.round(expected) : '');
+        $('txReceivedDate').value = data.receivedDate || (data.status === 'settled' ? getTodayFormatted() : '');
+        $('txReceivedPlace').value = data.receivedPlace || (data.status === 'settled' ? data.card : '');
+        $('txNote').value = data.note || '';
+
+        updateLiveCalc();
+        $('confirmModal').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() { $('confirmModal').classList.add('hidden'); }
+
+      function renderVoiceEditDiff(baseTx, patch) {
+        const labels = {
+          amount: 'Txn Amount', dealPercent: 'Deal %', card: 'Card / Medium',
+          expectedDate: 'Expected Date', paymentType: 'Payment Type', status: 'Status',
+          receivedAmount: 'Landed Amount', receivedDate: 'Landed Date', receivedPlace: 'Received Place'
+        };
+        const fmtVal = (k, val) => {
+          if (val === null || val === undefined || val === '') return '—';
+          if (k === 'amount' || k === 'receivedAmount') return fmtINR(val, 0);
+          if (k === 'dealPercent') return `${val >= 0 ? '+' : ''}${val}%`;
+          if (k === 'status') return val === 'settled' ? '✅ Settled' : '⏳ Pending';
+          return String(val);
+        };
+        const keys = Object.keys(patch).filter(k => patch[k] !== baseTx[k]);
+        const list = $('veDiffList');
+        list.innerHTML = '';
+        if (keys.length === 0) {
+          $('veDiffWrap').classList.add('hidden');
+          $('veNoChangeMsg').classList.remove('hidden');
+          $('btnVeApply').disabled = true;
+          return;
+        }
+        $('veNoChangeMsg').classList.add('hidden');
+        $('veDiffWrap').classList.remove('hidden');
+        $('btnVeApply').disabled = false;
+
+        keys.forEach(k => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-obsidian border border-amber-500/30 text-xs';
+          row.innerHTML = `
+            <span class="font-semibold text-slate-300">${labels[k] || k}</span>
+            <div class="flex items-center gap-1.5 font-bold tabular-nums">
+              <span class="text-amber-400/90 line-through">${fmtVal(k, baseTx[k])}</span>
+              <span class="text-slate-500">→</span>
+              <span class="text-emerald-400">${fmtVal(k, patch[k])}</span>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      function openVoiceEditModal(tx, initialCommand = '', autoStartMic = false) {
+        veTargetTx = tx;
+        vePendingPatch = null;
+        $('veCurrentSummary').innerHTML = `
+          <div class="flex items-center justify-between">
+            <strong class="text-white">${tx.card}</strong>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${
+              tx.status === 'settled' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'
+            }">${tx.status === 'settled' ? 'Settled' : 'Pending'}</span>
+          </div>
+          <div class="mt-1 text-slate-300 tabular-nums">
+            ${fmtINR(tx.amount, 0)} · <span class="${tx.dealPercent >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-bold">${tx.dealPercent >= 0 ? '+' : ''}${tx.dealPercent}%</span> · ${tx.paymentType || 'Normal'} · Exp: ${tx.expectedDate || '—'}
+          </div>
+        `;
+        $('veInput').value = initialCommand;
+        $('veDiffWrap').classList.add('hidden');
+        $('veNoChangeMsg').classList.add('hidden');
+        $('btnVeApply').disabled = true;
+        $('veStatus').textContent = 'Tap mic & speak only what changed';
+        $('voiceEditModal').classList.remove('hidden');
+
+        if (initialCommand) {
+          vePendingPatch = parseVoiceEditPatch(initialCommand, veTargetTx);
+          renderVoiceEditDiff(veTargetTx, vePendingPatch);
+        } else if (autoStartMic) {
+          setTimeout(startVeMic, 180);
+        }
+      }
+
+      function closeVoiceEditModal() {
+        if (isVeRecording && veRecognition) { try { veRecognition.stop(); } catch {} }
+        $('voiceEditModal').classList.add('hidden');
+        veTargetTx = null;
+        vePendingPatch = null;
+      }
+
+      function startVeMic() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) { $('veStatus').textContent = 'Mic unavailable — type command below.'; return; }
+        if (isVeRecording && veRecognition) { veRecognition.stop(); return; }
+
+        veRecognition = new SpeechRec();
+        veRecognition.lang = 'en-IN';
+        veRecognition.interimResults = true;
+        veRecognition.continuous = false;
+        let finalT = '';
+
+        veRecognition.onstart = () => {
+          isVeRecording = true;
+          $('btnVeMic').classList.add('bg-rose-600', 'voice-pulse');
+          $('btnVeMic').classList.remove('bg-sky-600');
+          $('veMicLabel').textContent = 'Stop';
+          $('veStatus').textContent = 'Listening for edit command...';
+        };
+        veRecognition.onresult = (e) => {
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalT += t + ' '; else interim += t;
+          }
+          $('veInput').value = (finalT + interim).trim();
+        };
+        veRecognition.onerror = (e) => { $('veStatus').textContent = `Mic error: ${e.error}`; };
+        veRecognition.onend = () => {
+          isVeRecording = false;
+          $('btnVeMic').classList.remove('bg-rose-600', 'voice-pulse');
+          $('btnVeMic').classList.add('bg-sky-600');
+          $('veMicLabel').textContent = 'Speak';
+          const cmd = $('veInput').value.trim();
+          if (cmd && veTargetTx) {
+            $('veStatus').textContent = 'Parsed! Review diff below.';
+            vePendingPatch = parseVoiceEditPatch(cmd, veTargetTx);
+            renderVoiceEditDiff(veTargetTx, vePendingPatch);
+          } else {
+            $('veStatus').textContent = 'Tap mic & speak only what changed';
+          }
+        };
+        veRecognition.start();
+      }
+
+      function startVoiceRecognition() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) { showToast('Use text box or Chrome on HTTPS for Mic'); return; }
+        if (isRecording && recognition) { recognition.stop(); return; }
+
+        recognition = new SpeechRec();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+        let finalTranscript = '';
+
+        recognition.onstart = () => {
+          isRecording = true;
+          $('btnRecordVoice').classList.add('voice-pulse', 'from-rose-600', 'to-red-700');
+          $('btnRecordVoice').classList.remove('from-emerald-500', 'to-teal-600');
+          $('btnRecordLabel').textContent = 'Listening...';
+          $('voiceStatus').textContent = 'Speak now (e.g. "ICICI Sapphiro 7006 se 51707...")';
+        };
+        recognition.onresult = (e) => {
+          let interim = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalTranscript += t + ' '; else interim += t;
+          }
+          $('voiceNoteInput').value = (finalTranscript + interim).trim();
+        };
+        recognition.onerror = (e) => { $('voiceStatus').textContent = `Mic error: ${e.error}`; };
+        recognition.onend = () => {
+          isRecording = false;
+          $('btnRecordVoice').classList.remove('voice-pulse', 'from-rose-600', 'to-red-700');
+          $('btnRecordVoice').classList.add('from-emerald-500', 'to-teal-600');
+          $('btnRecordLabel').textContent = 'Voice Add';
+
+          const captured = $('voiceNoteInput').value.trim();
+          if (captured) {
+            const lowerCap = captured.toLowerCase();
+            const isEditIntent = /^(edit|update|change)\b/.test(lowerCap) || /\b(aa\s*gaya|kar\s*do|change\s+deal|change\s+amount)\b/.test(lowerCap);
+            if (isEditIntent) {
+              const matched = findMatchingTxForVoiceEdit(captured);
+              if (matched) {
+                $('voiceStatus').textContent = `Matched ${matched.card} — opening Voice Edit...`;
+                $('voiceNoteInput').value = '';
+                openVoiceEditModal(matched, captured, false);
+                return;
+              }
+            }
+            $('voiceStatus').textContent = 'Voice captured! Opening review...';
+            openConfirmModal(parseVoiceNote(captured), { transcript: captured });
+          } else {
+            $('voiceStatus').textContent = 'Ready for voice note (en-IN)';
+          }
+        };
+        recognition.start();
+      }
+
+      // ========================
+      // EVENT LISTENERS
+      // ========================
+      $('btnBackToHub').addEventListener('click', openHub);
+      $('btnRecordVoice').addEventListener('click', startVoiceRecognition);
+
+      $('btnSampleVoice').addEventListener('click', () => {
+        $('voiceNoteInput').value = 'Aaj ICICI Sapphiro 7006 se 51,707 maara, minus 1.25 percent deal hai, payment 17 Nov ko expected hai';
+        $('voiceStatus').textContent = 'Sample loaded — tap Parse & Review';
+      });
+
+      $('btnParseText').addEventListener('click', () => {
+        const text = $('voiceNoteInput').value.trim();
+        if (!text) { showToast('Type or speak a voice note first'); return; }
+        openConfirmModal(parseVoiceNote(text), { transcript: text });
+      });
+
+      $('btnManualAdd').addEventListener('click', () => {
+        openConfirmModal({
+          date: getTodayFormatted(), card: 'ICICI Sapphiro 7006', amount: '',
+          dealPercent: -1.25, expectedDate: getTodayFormatted(), paymentType: 'Normal', status: 'pending'
+        }, { title: 'Add Transaction', badge: 'Manual Entry' });
+      });
+
+      $('txCard').addEventListener('change', (e) => {
+        $('txCardCustom').classList.toggle('hidden', e.target.value !== 'Other');
+      });
+
+      $('btnToggleSign').addEventListener('click', () => setSign(currentSign * -1));
+      $('txAmount').addEventListener('input', updateLiveCalc);
+      $('txPercent').addEventListener('input', updateLiveCalc);
+      document.querySelectorAll('.status-toggle').forEach(btn => btn.addEventListener('click', () => setStatus(btn.dataset.status)));
+      $('btnCloseModal').addEventListener('click', closeConfirmModal);
+      $('btnCancelModal').addEventListener('click', closeConfirmModal);
+      $('btnRespeak').addEventListener('click', () => {
+        closeConfirmModal();
+        $('voiceNoteInput').value = '';
+        setTimeout(startVoiceRecognition, 180);
+      });
+
+      $('txForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeVendorKey) return;
+        const list = db.vendors[activeVendorKey];
+        const existingId = $('txId').value;
+        const selectedCard = $('txCard').value === 'Other' ? ($('txCardCustom').value.trim() || 'Other') : $('txCard').value;
+
+        const txObj = {
+          id: existingId || `${activeVendorKey}_${Date.now()}`,
+          date: $('txDate').value.trim() || getTodayFormatted(),
+          card: selectedCard,
+          amount: parseFloat($('txAmount').value) || 0,
+          dealPercent: Math.abs(parseFloat($('txPercent').value) || 0) * currentSign,
+          expectedDate: $('txExpectedDate').value.trim(),
+          paymentType: $('txPaymentType').value,
+          status: currentStatus,
+          receivedAmount: currentStatus === 'settled' ? (parseFloat($('txReceivedAmount').value) || null) : null,
+          receivedDate: currentStatus === 'settled' ? $('txReceivedDate').value.trim() : '',
+          receivedPlace: currentStatus === 'settled' ? $('txReceivedPlace').value.trim() : '',
+          note: $('txNote').value.trim()
+        };
+
+        if (existingId) {
+          const idx = list.findIndex(t => t.id === existingId);
+          if (idx !== -1) list[idx] = txObj;
+          showToast('Transaction updated');
+        } else {
+          list.unshift(txObj);
+          $('voiceNoteInput').value = '';
+          showToast(`Saved to ${getActiveVendorMeta().name}`);
+        }
+        saveDB();
+        renderVendorDashboard();
+        closeConfirmModal();
+      });
+
+      $('ledgerList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn || !activeVendorKey) return;
+        const list = db.vendors[activeVendorKey];
+        const tx = list.find(t => t.id === btn.dataset.id);
+        if (!tx) return;
+
+        if (btn.dataset.action === 'voice-edit') openVoiceEditModal(tx, '', true);
+        else if (btn.dataset.action === 'edit') openConfirmModal(tx, { title: 'Edit Transaction', badge: 'Editing Entry', isEdit: true });
+        else if (btn.dataset.action === 'settle') {
+          const { expected } = calcExpected(tx.amount, tx.dealPercent);
+          openConfirmModal({
+            ...tx, status: 'settled', receivedAmount: Math.round(expected),
+            receivedDate: getTodayFormatted(), receivedPlace: tx.card
+          }, { title: 'Mark Payment Settled', badge: 'Quick Settlement', isEdit: true });
+        } else if (btn.dataset.action === 'delete') {
+          db.vendors[activeVendorKey] = list.filter(t => t.id !== tx.id);
+          saveDB();
+          renderVendorDashboard();
+          showToast('Entry deleted');
+        }
+      });
+
+      document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          currentFilter = pill.dataset.filter;
+          renderVendorDashboard();
+        });
+      });
+
+      $('searchInput').addEventListener('input', renderVendorDashboard);
+
+      // Voice Edit Modal Listeners
+      $('btnCloseVoiceEdit').addEventListener('click', closeVoiceEditModal);
+      $('btnVeCancel').addEventListener('click', closeVoiceEditModal);
+      $('btnVeMic').addEventListener('click', startVeMic);
+      $('btnVeRespeak').addEventListener('click', () => {
+        $('veInput').value = '';
+        $('veDiffWrap').classList.add('hidden');
+        $('veNoChangeMsg').classList.add('hidden');
+        $('btnVeApply').disabled = true;
+        startVeMic();
+      });
+      $('btnVeSample').addEventListener('click', () => {
+        const sample = 'Deal plus 0.5 percent kar do, payment delayed';
+        $('veInput').value = sample;
+        if (veTargetTx) {
+          vePendingPatch = parseVoiceEditPatch(sample, veTargetTx);
+          renderVoiceEditDiff(veTargetTx, vePendingPatch);
+        }
+      });
+      $('btnVeParse').addEventListener('click', () => {
+        const cmd = $('veInput').value.trim();
+        if (!cmd || !veTargetTx) { showToast('Speak or type an edit command'); return; }
+        vePendingPatch = parseVoiceEditPatch(cmd, veTargetTx);
+        renderVoiceEditDiff(veTargetTx, vePendingPatch);
+      });
+      $('btnVeApply').addEventListener('click', () => {
+        if (!veTargetTx || !vePendingPatch || !activeVendorKey) return;
+        const list = db.vendors[activeVendorKey];
+        const idx = list.findIndex(t => t.id === veTargetTx.id);
+        if (idx !== -1) {
+          list[idx] = { ...list[idx], ...vePendingPatch };
+          saveDB();
+          renderVendorDashboard();
+          showToast('Voice edits applied!');
+        }
+        closeVoiceEditModal();
+      });
+
+      // Settings & Sync Listeners
+      $('btnSettings').addEventListener('click', () => $('settingsModal').classList.remove('hidden'));
+      $('btnCloseSettings').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+      $('btnBarLink').addEventListener('click', linkNewJsonFile);
+      $('btnBarReconnect').addEventListener('click', reconnectLinkedFile);
+      $('syncStatusPill').addEventListener('click', () => {
+        if (fileSyncState === 'permission_needed') reconnectLinkedFile();
+        else $('settingsModal').classList.remove('hidden');
+      });
+      $('btnLinkNewJson').addEventListener('click', linkNewJsonFile);
+      $('btnOpenExistingJson').addEventListener('click', openExistingJsonFile);
+      $('btnReconnectJson').addEventListener('click', reconnectLinkedFile);
+      $('btnUnlinkJson').addEventListener('click', unlinkJsonFile);
+
+      $('btnExportJson').addEventListener('click', () => {
+        downloadFile('vendor-hub-ledger.json', JSON.stringify(db, null, 2), 'application/json');
+        showToast('Exported vendor-hub-ledger.json');
+      });
+
+      $('btnExportCsv').addEventListener('click', () => {
+        const headers = ['Vendor', 'Date', 'Card', 'Amount', 'Deal%', 'Expected Payout', 'Expected Date', 'Payment Type', 'Status', 'Received Amount', 'Received Date', 'Received Place', 'Note'];
+        const rows = [];
+        VENDORS.forEach(v => {
+          (db.vendors[v.key] || []).forEach(t => {
+            const { expected } = calcExpected(t.amount, t.dealPercent);
+            rows.push([
+              v.name, t.date, t.card, t.amount, t.dealPercent, expected.toFixed(2),
+              t.expectedDate, t.paymentType, t.status, t.receivedAmount ?? '',
+              t.receivedDate, t.receivedPlace, (t.note || '').replace(/"/g, '""')
+            ].map(val => `"${val}"`).join(','));
+          });
+        });
+        downloadFile('vendor-hub-ledger.csv', [headers.join(','), ...rows].join('\n'), 'text/csv');
+        showToast('Exported CSV for all vendors');
+      });
+
+      $('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && parsed.vendors) {
+              db = {
+                vendors: {
+                  rudrakant: Array.isArray(parsed.vendors.rudrakant) ? parsed.vendors.rudrakant : [],
+                  gokul: Array.isArray(parsed.vendors.gokul) ? parsed.vendors.gokul : [],
+                  taimur: Array.isArray(parsed.vendors.taimur) ? parsed.vendors.taimur : []
+                }
+              };
+              saveDB();
+              renderCurrentView();
+              $('settingsModal').classList.add('hidden');
+              showToast('Backup imported successfully');
+            } else {
+              showToast('Invalid JSON format');
+            }
+          } catch {
+            showToast('Invalid JSON file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      $('btnResetSample').addEventListener('click', () => {
+        db = structuredClone(DEFAULT_DB);
+        saveDB();
+        renderCurrentView();
+        $('settingsModal').classList.add('hidden');
+        showToast('Sample data restored');
+      });
+
+      // Boot
+      openHub();
+      initFileSync();
+    })();
+  </script>
+</body>
+</html>
